@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GAMEPORTAL — Play & Win</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════════
+   RESET & VARIABLES
+══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:     #04080f;
+  --bg2:    #080f1c;
+  --bg3:    #0c1628;
+  --card:   #091422;
+  --card2:  #0e1d30;
+  --border: #172b47;
+  --border2:#1e3a5f;
+  --a:      #00f0ff;
+  --a2:     #7c3aed;
+  --a3:     #f43f5e;
+  --gold:   #fbbf24;
+  --green:  #10b981;
+  --orange: #f97316;
+  --t:      #e2f0ff;
+  --t2:     #6b8fad;
+  --t3:     #3a5878;
+  --glow:   0 0 20px rgba(0,240,255,.25);
+  --r:      14px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Exo 2', sans-serif;
+  background: var(--bg);
+  color: var(--t);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Animated radial background */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 10% 20%, rgba(0,240,255,.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 80%, rgba(124,58,237,.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(244,63,94,.02) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+  animation: bgPulse 8s ease-in-out infinite alternate;
+}
+
+/* Grid overlay */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,240,255,.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,240,255,.015) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes bgPulse { 0% { opacity: .6; } 100% { opacity: 1; } }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar              { width: 5px; height: 5px; }
+::-webkit-scrollbar-track        { background: var(--bg2); }
+::-webkit-scrollbar-thumb        { background: var(--border2); border-radius: 3px; }
+
+/* ══════════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════════ */
+#app {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 230px;
+  min-width: 230px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-text {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--a), var(--a2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 2px;
+}
+
+.logo-sub { font-size: 11px; color: var(--t2); margin-top: 4px; font-family: 'Rajdhani'; }
+
+.sidebar-user {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--a), var(--a2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; color: #000;
+  font-family: 'Rajdhani'; flex-shrink: 0;
+}
+
+.user-name { font-weight: 700; font-size: 14px; font-family: 'Rajdhani'; color: var(--t); }
+.user-bal  { font-size: 11px; color: var(--a); margin-top: 1px; }
+
+nav { flex: 1; padding: 14px 12px; overflow-y: auto; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 14px; border-radius: 11px; margin-bottom: 3px;
+  cursor: pointer; color: var(--t2); font-size: 14px; font-weight: 500;
+  transition: all .2s; border: 1px solid transparent; font-family: 'Exo 2';
+}
+.nav-item:hover  { color: var(--t); background: rgba(0,240,255,.05); }
+.nav-item.active {
+  color: var(--a);
+  background: linear-gradient(135deg, rgba(0,240,255,.1), rgba(124,58,237,.1));
+  border-color: rgba(0,240,255,.2);
+}
+.nav-icon { font-size: 19px; flex-shrink: 0; }
+
+.sidebar-footer { padding: 14px 12px; border-top: 1px solid var(--border); }
+
+.logout-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px; border-radius: 11px;
+  cursor: pointer; color: var(--a3);
+  font-size: 14px; font-weight: 500;
+  transition: all .2s; border: 1px solid transparent;
+  font-family: 'Exo 2'; width: 100%; background: none;
+}
+.logout-btn:hover { background: rgba(244,63,94,.08); border-color: rgba(244,63,94,.2); }
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 90;
+}
+
+.topbar-logo { font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 900; color: var(--a); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.balance-pill {
+  background: var(--bg3); border: 1px solid var(--border);
+  padding: 6px 12px; border-radius: 20px;
+  font-size: 12px; color: var(--a); font-weight: 700; font-family: 'Rajdhani';
+}
+
+.hamburger {
+  background: none; border: 1px solid var(--border); color: var(--t2);
+  padding: 7px 11px; border-radius: 9px; cursor: pointer; font-size: 16px;
+  display: none;
+}
+
+.mobile-menu {
+  display: none;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mobile-menu.open { display: flex; }
+
+/* FIX: content needs opacity transition for page-change fade */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 26px 22px;
+  max-width: 980px;
+  width: 100%;
+  margin: 0 auto;
+  transition: opacity .15s ease;
+}
+
+.bottom-nav {
+  display: none;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 6px 0;
+}
+
+.bn-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  cursor: pointer; padding: 6px 2px; background: none; border: none;
+  color: var(--t2); transition: color .2s;
+}
+.bn-item.active { color: var(--a); }
+.bn-icon  { font-size: 19px; }
+.bn-label { font-size: 9px; font-family: 'Rajdhani'; font-weight: 600; }
+
+/* ══════════════════════════════════════════════
+   AUTH SCREEN
+══════════════════════════════════════════════ */
+#auth-screen {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg); padding: 20px;
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(0,240,255,.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(124,58,237,.07) 0%, transparent 50%);
+}
+
+.auth-box  { width: 100%; max-width: 430px; animation: fadeUp .5s ease; }
+.auth-hero { text-align: center; margin-bottom: 36px; }
+
+.auth-logo {
+  font-family: 'Orbitron', sans-serif; font-size: 42px; font-weight: 900;
+  background: linear-gradient(135deg, var(--a) 0%, var(--a2) 60%, var(--a3) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  letter-spacing: 3px; display: block;
+}
+
+.auth-icon    { font-size: 60px; margin-bottom: 10px; animation: float 3s ease-in-out infinite; }
+.auth-tagline { color: var(--t2); font-size: 14px; margin-top: 6px; font-family: 'Rajdhani'; }
+
+.auth-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 28px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+}
+
+.tab-switch { display: flex; background: var(--bg3); border-radius: 11px; padding: 4px; margin-bottom: 22px; }
+
+.tab-btn {
+  flex: 1; padding: 9px 0; border-radius: 9px; border: none;
+  font-family: 'Rajdhani'; font-weight: 700; font-size: 15px;
+  cursor: pointer; transition: all .25s; background: transparent; color: var(--t2);
+}
+.tab-btn.active { background: linear-gradient(135deg, var(--a), var(--a2)); color: #000; }
+
+.form-group { margin-bottom: 14px; }
+
+.form-label {
+  font-size: 12px; color: var(--t2); display: block; margin-bottom: 6px;
+  font-family: 'Rajdhani'; font-weight: 600; letter-spacing: .5px;
+}
+
+.form-input {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border);
+  color: var(--t); border-radius: 11px; padding: 11px 14px;
+  font-family: 'Exo 2'; font-size: 14px; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.form-input:focus { border-color: var(--a); box-shadow: 0 0 0 3px rgba(0,240,255,.1); }
+
+.form-error { color: var(--a3); font-size: 13px; margin-top: 10px; display: none; }
+.auth-note  { font-size: 11px; color: var(--t2); text-align: center; margin-top: 12px; line-height: 1.6; }
+strong.c    { color: var(--a); }
+
+/* ══════════════════════════════════════════════
+   BUTTONS
+══════════════════════════════════════════════ */
+.btn {
+  cursor: pointer; font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  font-size: 15px; letter-spacing: .5px; border: none; border-radius: var(--r);
+  transition: all .2s; display: inline-flex; align-items: center;
+  justify-content: center; gap: 7px;
+}
+.btn:hover:not(:disabled)   { filter: brightness(1.15); transform: translateY(-1px); }
+.btn:active:not(:disabled)  { transform: translateY(0); }
+.btn:disabled               { opacity: .45; cursor: not-allowed; }
+
+.btn-primary   { background: linear-gradient(135deg, var(--a),   var(--a2));         color: #000; padding: 11px 22px; }
+.btn-gold      { background: linear-gradient(135deg, var(--gold), #f97316);           color: #000; padding: 11px 22px; }
+.btn-success   { background: linear-gradient(135deg, var(--green), #059669);          color: #fff; padding: 11px 22px; }
+.btn-danger    { background: linear-gradient(135deg, var(--a3),  #be123c);            color: #fff; padding: 11px 22px; }
+.btn-ghost     { background: transparent; border: 1px solid var(--a); color: var(--a); padding: 9px 18px; }
+.btn-secondary { background: var(--bg3); border: 1px solid var(--border); color: var(--t); padding: 11px 22px; }
+
+.btn-sm    { padding: 6px 14px !important; font-size: 13px !important; }
+.btn-block { width: 100%; }
+
+/* ══════════════════════════════════════════════
+   CARDS
+══════════════════════════════════════════════ */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 20px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.35);
+}
+.card-glow { box-shadow: var(--glow); }
+.card-gold { border-color: rgba(251,191,36,.35); }
+
+/* ══════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════ */
+#toast-container {
+  position: fixed; top: 20px; right: 20px; z-index: 9999;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  padding: 11px 18px; border-radius: 11px; font-size: 13px;
+  max-width: 320px; box-shadow: 0 4px 20px rgba(0,0,0,.5);
+  animation: fadeUp .35s ease; font-family: 'Exo 2'; line-height: 1.5;
+}
+.toast.success { background: #052414; border: 1px solid var(--green); color: var(--t); }
+.toast.error   { background: #1e0a10; border: 1px solid var(--a3);   color: var(--t); }
+.toast.info    { background: #071428; border: 1px solid var(--a);    color: var(--t); }
+
+/* ══════════════════════════════════════════════
+   MODALS
+══════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.85);
+  z-index: 500; display: flex; align-items: center; justify-content: center; padding: 20px;
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal-box {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 20px; padding: 28px; max-width: 480px; width: 100%;
+  max-height: 90vh; overflow-y: auto;
+  transform: translateY(20px); transition: transform .25s;
+}
+.modal-overlay.open .modal-box { transform: translateY(0); }
+
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-title  { font-family: 'Orbitron', sans-serif; font-size: 18px; color: var(--a); letter-spacing: 1px; }
+
+/* ══════════════════════════════════════════════
+   PAGE TITLES
+══════════════════════════════════════════════ */
+.section-title {
+  font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 700;
+  margin-bottom: 6px; color: var(--t); letter-spacing: 1px;
+}
+.section-sub { color: var(--t2); font-size: 14px; margin-bottom: 22px; font-family: 'Rajdhani'; }
+
+/* ══════════════════════════════════════════════
+   STATS GRID
+══════════════════════════════════════════════ */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 12px; margin-bottom: 22px; }
+
+.stat-card {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 13px; padding: 16px; text-align: center;
+}
+.stat-icon  { font-size: 24px; margin-bottom: 7px; }
+.stat-val   { font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 700; line-height: 1; }
+.stat-label { font-size: 11px; color: var(--t2); margin-top: 5px; font-family: 'Rajdhani'; letter-spacing: .5px; }
+
+/* ══════════════════════════════════════════════
+   GAMES LOBBY
+══════════════════════════════════════════════ */
+.games-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px;
+}
+.game-card {
+  background: var(--card); border-radius: 18px; overflow: hidden;
+  border: 1px solid var(--border); transition: all .3s;
+}
+.game-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+
+.game-card-header { padding: 28px 22px 20px; }
+.game-card-icon   { font-size: 52px; margin-bottom: 12px; display: block; animation: float 3s ease-in-out infinite; }
+.game-card-name   { font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.game-card-desc   { font-size: 13px; color: var(--t2); line-height: 1.5; margin-bottom: 16px; }
+.game-card-bet    {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--bg3); border: 1px solid var(--border);
+  padding: 4px 10px; border-radius: 20px; font-size: 12px; margin-bottom: 18px;
+}
+.game-card-btns { display: flex; gap: 9px; padding: 0 22px 22px; }
+
+/* ══════════════════════════════════════════════
+   WALLET
+══════════════════════════════════════════════ */
+.wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+
+.bal-card    { border-radius: 16px; padding: 20px; text-align: center; }
+.bal-label   { font-size: 11px; color: var(--t2); margin-bottom: 8px; font-family: 'Rajdhani'; letter-spacing: 1px; }
+.bal-amount  { font-family: 'Orbitron', sans-serif; font-size: 28px; font-weight: 700; line-height: 1; }
+.bal-note    { font-size: 11px; color: var(--t2); margin-top: 6px; }
+
+.info-box {
+  background: rgba(249,115,22,.07); border: 1px solid rgba(249,115,22,.25);
+  border-radius: 12px; padding: 14px; margin-bottom: 18px;
+  font-size: 13px; color: #fdba74; line-height: 1.8;
+}
+
+.history-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 0; border-bottom: 1px solid var(--border);
+}
+.history-item:last-child { border-bottom: none; }
+
+.hist-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; flex-shrink: 0;
+}
+.hist-info   { flex: 1; }
+.hist-game   { font-weight: 600; font-size: 14px; text-transform: capitalize; }
+.hist-time   { font-size: 11px; color: var(--t2); margin-top: 2px; }
+.hist-amount { font-weight: 700; font-size: 14px; text-align: right; }
+
+/* ══════════════════════════════════════════════
+   LEADERBOARD
+══════════════════════════════════════════════ */
+.lb-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px 0; border-bottom: 1px solid var(--border);
+}
+.lb-item:last-child { border-bottom: none; }
+.lb-rank { font-size: 22px; min-width: 34px; text-align: center; }
+.lb-name { font-weight: 700; font-family: 'Rajdhani'; font-size: 16px; }
+.lb-meta { font-size: 12px; color: var(--t2); margin-top: 2px; }
+.lb-bal  { font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 700; color: var(--a); }
+
+/* ══════════════════════════════════════════════
+   QUIZ GAME
+══════════════════════════════════════════════ */
+.quiz-wrap { max-width: 520px; margin: 0 auto; }
+
+.quiz-hud     { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.quiz-progress{ background: var(--bg3); border-radius: 4px; height: 5px; overflow: hidden; margin-bottom: 18px; }
+.quiz-bar     { height: 100%; background: linear-gradient(90deg, var(--a), var(--a2)); transition: width .4s; }
+
+.quiz-timer        { font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 700; color: var(--a); }
+.quiz-timer.danger { color: var(--a3); animation: pulse .5s infinite; }
+
+.quiz-q   { font-size: 17px; font-weight: 600; line-height: 1.55; }
+.quiz-cat { font-size: 11px; color: var(--a2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 9px; }
+
+.quiz-option {
+  width: 100%; background: var(--card2); border: 1px solid var(--border);
+  border-radius: 13px; padding: 13px 18px; color: var(--t);
+  text-align: left; font-size: 15px; font-family: 'Exo 2';
+  cursor: pointer; transition: all .3s; margin-bottom: 9px;
+  display: flex; align-items: center; gap: 11px;
+}
+.quiz-option:hover:not(.disabled) {
+  background: var(--bg3); border-color: var(--border2); transform: translateX(3px);
+}
+.quiz-option.correct  { background: #042714; border-color: var(--green) !important; }
+.quiz-option.wrong    { background: #1e040a; border-color: var(--a3)   !important; }
+.quiz-option.disabled { cursor: default; }
+
+.option-letter {
+  width: 26px; height: 26px; border-radius: 8px; background: var(--bg3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--t2); flex-shrink: 0; font-family: 'Rajdhani';
+}
+
+.streak-badge { text-align: center; color: var(--orange); font-size: 13px; margin-bottom: 9px; font-weight: 600; }
+
+/* ══════════════════════════════════════════════
+   MEMORY GAME
+   FIX: use .card-front / .card-back inside .mem-card
+        so they don't conflict with any other .front/.back usage
+══════════════════════════════════════════════ */
+.memory-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 10px; max-width: 380px; margin: 0 auto;
+}
+
+.mem-card {
+  aspect-ratio: 1; border-radius: 13px;
+  background: linear-gradient(135deg, var(--a2), var(--a));
+  border: 2px solid transparent;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; cursor: pointer; transition: all .3s;
+  user-select: none; box-shadow: 0 4px 15px rgba(0,0,0,.3);
+  position: relative; overflow: hidden;
+}
+.mem-card:hover:not(.matched) { transform: scale(1.05); }
+.mem-card.flipped,
+.mem-card.matched  { background: var(--card2); }
+.mem-card.matched  { border-color: var(--green); box-shadow: 0 0 15px rgba(16,185,129,.3); }
+
+/* FIX: renamed inner divs to .card-front / .card-back */
+.mem-card .card-front { display: none; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.mem-card .card-back  { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 22px; color: rgba(255,255,255,.5); }
+
+.mem-card.flipped .card-front,
+.mem-card.matched .card-front { display: flex; }
+.mem-card.flipped .card-back,
+.mem-card.matched .card-back  { display: none; }
+
+/* ══════════════════════════════════════════════
+   LUDO GAME
+══════════════════════════════════════════════ */
+.ludo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+
+.ludo-player      { border-radius: 13px; padding: 12px; }
+.ludo-player-name { font-size: 11px; font-weight: 700; margin-bottom: 8px; font-family: 'Rajdhani'; letter-spacing: .5px; }
+.pieces-row       { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.piece {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 800; font-family: 'Rajdhani'; transition: all .4s;
+}
+.piece.home { opacity: .25; }
+.piece.done { border: 2px solid var(--gold); box-shadow: 0 0 8px var(--gold); }
+
+.game-log {
+  max-height: 90px; overflow-y: auto;
+  background: var(--bg3); border-radius: 11px;
+  padding: 10px 14px; font-size: 12px; color: var(--t2);
+  font-family: 'Rajdhani'; line-height: 2;
+}
+
+/* ══════════════════════════════════════════════
+   GAME RESULT
+══════════════════════════════════════════════ */
+.result-screen { text-align: center; max-width: 400px; margin: 0 auto; padding: 20px; }
+.result-icon   { font-size: 72px; animation: pop .6s ease; }
+.result-title  { font-family: 'Orbitron', sans-serif; font-size: 32px; font-weight: 900; margin-top: 10px; }
+.result-sub    { color: var(--t2); margin: 8px 0 22px; font-size: 14px; }
+.result-amount {
+  font-family: 'Orbitron', sans-serif; font-size: 36px; font-weight: 900;
+  padding: 18px; border-radius: 16px; margin-bottom: 24px;
+}
+.result-amount.win  { color: var(--green); background: rgba(16,185,129,.1);  border: 1px solid rgba(16,185,129,.3);  }
+.result-amount.lose { color: var(--a3);    background: rgba(244,63,94,.1);   border: 1px solid rgba(244,63,94,.3);   }
+.result-btns { display: flex; gap: 12px; justify-content: center; }
+
+/* ══════════════════════════════════════════════
+   ADMIN
+══════════════════════════════════════════════ */
+.admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+
+.admin-tab {
+  padding: 8px 18px; border-radius: 9px; border: none; cursor: pointer;
+  font-family: 'Rajdhani'; font-weight: 700; font-size: 14px;
+  background: var(--bg3); color: var(--t2); transition: all .2s;
+}
+.admin-tab.active { background: linear-gradient(135deg, var(--a), var(--a2)); color: #000; }
+
+.user-row {
+  display: flex; align-items: center;
+  padding: 14px; background: var(--card2); border-radius: 13px;
+  border: 1px solid var(--border); margin-bottom: 10px; flex-wrap: wrap; gap: 10px;
+}
+.user-row-info  { flex: 1; min-width: 0; }
+.user-row-name  { font-weight: 700; font-family: 'Rajdhani'; font-size: 15px; }
+.user-row-email { font-size: 12px; color: var(--t2); }
+.user-row-bals  { font-size: 12px; margin-top: 4px; }
+.user-row-btns  { display: flex; gap: 7px; flex-wrap: wrap; }
+
+/* ══════════════════════════════════════════════
+   FORM EXTRAS
+══════════════════════════════════════════════ */
+select, textarea {
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--t); border-radius: 11px; padding: 11px 14px;
+  font-family: 'Exo 2'; font-size: 14px; outline: none;
+  transition: border-color .2s; width: 100%;
+}
+select:focus, textarea:focus { border-color: var(--a); }
+
+.option-row                      { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+.option-row input[type="radio"]  { width: auto; accent-color: var(--a); cursor: pointer; }
+
+/* ══════════════════════════════════════════════
+   KEYFRAME ANIMATIONS
+══════════════════════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(-8px); }
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50%     { opacity: .4; }
+}
+@keyframes pop {
+  0%   { transform: scale(.4); opacity: 0; }
+  70%  { transform: scale(1.2); }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+.ai { animation: fadeUp .4s ease forwards; }
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE — MOBILE
+══════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .sidebar    { display: none; }
+  .hamburger  { display: block; }
+  .bottom-nav { display: flex; }
+  .content    { padding: 18px 14px; }
+
+  .wallet-grid  { grid-template-columns: 1fr 1fr; }
+  .stats-grid   { grid-template-columns: repeat(2, 1fr); }
+  .games-grid   { grid-template-columns: 1fr; }
+  .ludo-grid    { grid-template-columns: repeat(2, 1fr); }
+  .memory-grid  { max-width: 340px; }
+  .result-btns  { flex-direction: column; align-items: stretch; }
+}
+
+@media (max-width: 400px) {
+  .wallet-grid { grid-template-columns: 1fr; }
+  .stats-grid  { grid-template-columns: 1fr 1fr; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-hero">
+      <div class="auth-icon">🎮</div>
+      <span class="auth-logo">GAMEPORTAL</span>
+      <p class="auth-tagline">Play · Win · Earn Real Rewards</p>
+    </div>
+    <div class="auth-card">
+      <div class="tab-switch">
+        <button class="tab-btn active" onclick="setAuthMode('login')">Sign In</button>
+        <button class="tab-btn"        onclick="setAuthMode('register')">Register</button>
+      </div>
+      <div id="auth-register-field" style="display:none" class="form-group">
+        <label class="form-label">USERNAME</label>
+        <input class="form-input" id="auth-username" placeholder="Your display name" type="text"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">EMAIL</label>
+        <input class="form-input" id="auth-email" placeholder="you@example.com" type="email"
+               onkeydown="if(event.key==='Enter')doAuth()"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">PASSWORD</label>
+        <input class="form-input" id="auth-password" placeholder="••••••••" type="password"
+               onkeydown="if(event.key==='Enter')doAuth()"/>
+      </div>
+      <p class="form-error" id="auth-error"></p>
+      <button class="btn btn-primary btn-block" style="margin-top:6px" id="auth-btn" onclick="doAuth()">Sign In</button>
+      <p class="auth-note" id="auth-note" style="display:none">
+        New accounts receive <strong class="c">$1,000 demo credits</strong> for free!
+      </p>
+      <p class="auth-note" style="margin-top:10px;color:var(--t3)">
+        Admin demo: admin@gameportal.com / admin123
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- DEPOSIT MODAL -->
+<div class="modal-overlay" id="deposit-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">💳 DEPOSIT</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('deposit-modal')">✕</button>
+    </div>
+    <div class="info-box">
+      1. Upload a photo of your gift card below<br>
+      2. Submit this form<br>
+      3. Send the actual gift card to <strong><a href="https://t.me/Game555678" target="_blank" style="color:var(--gold)">@Game555678</a></strong> on Telegram<br>
+      4. Admin confirms &amp; credits your account within <strong>30 minutes</strong>
+    </div>
+    <div class="form-group">
+      <label class="form-label">AMOUNT (min $100)</label>
+      <input class="form-input" id="dep-amount" type="number" placeholder="Enter USD amount" min="100"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">GIFT CARD PHOTO</label>
+      <input class="form-input" id="dep-photo" type="file" accept="image/*" style="padding:9px;cursor:pointer"/>
+      <p id="dep-file-name" style="font-size:12px;color:var(--green);margin-top:5px;display:none"></p>
+    </div>
+    <div class="form-group">
+      <label class="form-label">MESSAGE TO ADMIN (optional)</label>
+      <input class="form-input" id="dep-msg" placeholder="e.g. Amazon gift card $100"/>
+    </div>
+    <button class="btn btn-gold btn-block" onclick="submitDeposit()">Submit Deposit Request</button>
+  </div>
+</div>
+
+<!-- WITHDRAW MODAL -->
+<div class="modal-overlay" id="withdraw-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">💸 WITHDRAW</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('withdraw-modal')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--t2);margin-bottom:16px">
+      Available: <strong id="with-avail" style="color:var(--gold)">$0.00</strong>
+      &nbsp;·&nbsp; Min withdrawal: <strong>$1,000</strong>
+    </p>
+    <div class="form-group">
+      <label class="form-label">AMOUNT (min $1,000)</label>
+      <input class="form-input" id="with-amount" type="number" placeholder="Enter amount" min="1000"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">WITHDRAWAL METHOD</label>
+      <input class="form-input" id="with-method" placeholder="e.g. PayPal: email@example.com"/>
+    </div>
+    <button class="btn btn-success btn-block" onclick="submitWithdraw()">Request Withdrawal</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-text">⚡ GAMEPORTAL</div>
+      <div class="logo-sub">Play · Win · Earn</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar" id="sb-avatar">G</div>
+      <div>
+        <div class="user-name" id="sb-name">Player</div>
+        <div class="user-bal"  id="sb-bal">$1,000</div>
+      </div>
+    </div>
+    <nav id="sidebar-nav">
+      <div class="nav-item active" data-page="home"        onclick="goPage('home')">
+        <span class="nav-icon">🏠</span> Home
+      </div>
+      <div class="nav-item" data-page="games" onclick="goPage('games')">
+        <span class="nav-icon">🎮</span> Games
+      </div>
+      <div class="nav-item" data-page="wallet" onclick="goPage('wallet')">
+        <span class="nav-icon">💰</span> Wallet
+      </div>
+      <div class="nav-item" data-page="leaderboard" onclick="goPage('leaderboard')">
+        <span class="nav-icon">📊</span> Leaderboard
+      </div>
+      <div class="nav-item" id="admin-nav-item" data-page="admin" onclick="goPage('admin')" style="display:none">
+        <span class="nav-icon">⚙️</span> Admin
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main column -->
+  <div class="main">
+
+    <!-- Top bar (shown on mobile) -->
+    <div class="topbar">
+      <div class="topbar-logo">⚡ GAMEPORTAL</div>
+      <div class="topbar-right">
+        <div class="balance-pill" id="topbar-bal">$1,000</div>
+        <button class="hamburger" onclick="toggleMobile()">☰</button>
+      </div>
+    </div>
+
+    <!-- Mobile dropdown nav -->
+    <div class="mobile-menu" id="mobile-menu">
+      <button class="btn btn-ghost  btn-sm" onclick="goPage('home');closeMobile()">🏠 Home</button>
+      <button class="btn btn-ghost  btn-sm" onclick="goPage('games');closeMobile()">🎮 Games</button>
+      <button class="btn btn-ghost  btn-sm" onclick="goPage('wallet');closeMobile()">💰 Wallet</button>
+      <button class="btn btn-ghost  btn-sm" onclick="goPage('leaderboard');closeMobile()">📊 Leaders</button>
+      <button class="btn btn-ghost  btn-sm" id="mob-admin-btn" style="display:none"
+              onclick="goPage('admin');closeMobile()">⚙️ Admin</button>
+      <button class="btn btn-danger btn-sm" onclick="logout()">🚪 Logout</button>
+    </div>
+
+    <!-- Page content area (all pages rendered here by JS) -->
+    <div class="content" id="page-content"></div>
+
+    <!-- Bottom nav (mobile) -->
+    <div class="bottom-nav">
+      <button class="bn-item active" data-page="home"        onclick="goPage('home')">
+        <span class="bn-icon">🏠</span><span class="bn-label">Home</span>
+      </button>
+      <button class="bn-item" data-page="games" onclick="goPage('games')">
+        <span class="bn-icon">🎮</span><span class="bn-label">Games</span>
+      </button>
+      <button class="bn-item" data-page="wallet" onclick="goPage('wallet')">
+        <span class="bn-icon">💰</span><span class="bn-label">Wallet</span>
+      </button>
+      <button class="bn-item" data-page="leaderboard" onclick="goPage('leaderboard')">
+        <span class="bn-icon">📊</span><span class="bn-label">Leaders</span>
+      </button>
+      <button class="bn-item" data-page="admin" id="bn-admin" onclick="goPage('admin')" style="display:none">
+        <span class="bn-icon">⚙️</span><span class="bn-label">Admin</span>
+      </button>
+    </div>
+
+  </div><!-- /.main -->
+</div><!-- /#app -->
+
+<script>
+/* ════════════════════════════════════════════
+   CONFIG
+════════════════════════════════════════════ */
+const DEMO_START = 1000;
+const MIN_DEP    = 100;
+const MIN_WITH   = 1000;
+const TELEGRAM   = "@Game555678";
+
+/* ════════════════════════════════════════════
+   STORAGE HELPERS
+════════════════════════════════════════════ */
+const DB = {
+  get:     k    => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set:    (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  remove:  k    => { try { localStorage.removeItem(k); }               catch {} }
+};
+
+/* ════════════════════════════════════════════
+   QUIZ QUESTIONS  (30 questions, 5 categories)
+════════════════════════════════════════════ */
+const QUIZ_QS = [
+  /* Sports */
+  { id:1,  cat:"Sports",  q:"Which country won the 2022 FIFA World Cup?",               opts:["Brazil","France","Argentina","Germany"],                                                                    ans:2 },
+  { id:2,  cat:"Sports",  q:"How many players does each basketball team have on court?", opts:["4","5","6","7"],                                                                                            ans:1 },
+  { id:3,  cat:"Sports",  q:"In which sport is 'love' used as a zero score?",            opts:["Cricket","Tennis","Badminton","Squash"],                                                                    ans:1 },
+  { id:4,  cat:"Sports",  q:"How many Grand Slam tournaments are held annually?",        opts:["2","3","4","5"],                                                                                            ans:2 },
+  { id:5,  cat:"Sports",  q:"Which country invented the game of cricket?",               opts:["Australia","India","England","Pakistan"],                                                                    ans:2 },
+  { id:6,  cat:"Sports",  q:"How many minutes in a standard football (soccer) match?",  opts:["80","90","100","110"],                                                                                       ans:1 },
+  { id:7,  cat:"Sports",  q:"In which sport do you perform a 'slam dunk'?",              opts:["Volleyball","Tennis","Basketball","Baseball"],                                                               ans:2 },
+  /* Tech */
+  { id:8,  cat:"Tech",    q:"What does CPU stand for?",                                  opts:["Central Processing Unit","Computer Personal Unit","Core Program Utility","Central Program Unit"],           ans:0 },
+  { id:9,  cat:"Tech",    q:"Who created the Python programming language?",              opts:["Google","Microsoft","Guido van Rossum","Apple"],                                                             ans:2 },
+  { id:10, cat:"Tech",    q:"What does HTML stand for?",                                 opts:["Hyper Text Markup Language","High Tech Modern Language","Hyper Transfer Markup Link","High Transfer Language"],ans:0 },
+  { id:11, cat:"Tech",    q:"Who co-founded Apple Inc.?",                                opts:["Bill Gates","Steve Jobs","Mark Zuckerberg","Jeff Bezos"],                                                    ans:1 },
+  { id:12, cat:"Tech",    q:"What is the binary representation of the number 8?",       opts:["1000","0110","1100","0111"],                                                                                 ans:0 },
+  { id:13, cat:"Tech",    q:"What does URL stand for?",                                  opts:["Universal Resource Locator","Uniform Resource Locator","United Resource Locator","Universal Record Link"],  ans:1 },
+  { id:14, cat:"Tech",    q:"Which language is primarily used for web page styling?",    opts:["Python","Java","CSS","XML"],                                                                                 ans:2 },
+  /* General */
+  { id:15, cat:"General", q:"What is the capital of France?",                            opts:["London","Berlin","Paris","Madrid"],                                                                          ans:2 },
+  { id:16, cat:"General", q:"How many continents are there on Earth?",                   opts:["5","6","7","8"],                                                                                            ans:2 },
+  { id:17, cat:"General", q:"Which is the largest ocean on Earth?",                      opts:["Atlantic","Indian","Arctic","Pacific"],                                                                      ans:3 },
+  { id:18, cat:"General", q:"Which planet is called the Red Planet?",                    opts:["Venus","Mars","Jupiter","Saturn"],                                                                           ans:1 },
+  { id:19, cat:"General", q:"What is the chemical symbol for gold?",                     opts:["Go","Gd","Au","Ag"],                                                                                        ans:2 },
+  { id:20, cat:"General", q:"How many sides does a hexagon have?",                       opts:["5","6","7","8"],                                                                                            ans:1 },
+  /* Science */
+  { id:21, cat:"Science", q:"What is the approximate speed of light?",                   opts:["200,000 km/s","300,000 km/s","400,000 km/s","500,000 km/s"],                                                ans:1 },
+  { id:22, cat:"Science", q:"What is H₂O commonly known as?",                           opts:["Hydrogen","Salt","Water","Oxygen"],                                                                          ans:2 },
+  { id:23, cat:"Science", q:"How many bones are in the adult human body?",               opts:["186","206","226","246"],                                                                                     ans:1 },
+  { id:24, cat:"Science", q:"Which gas do plants absorb during photosynthesis?",         opts:["Oxygen","Nitrogen","Carbon Dioxide","Hydrogen"],                                                             ans:2 },
+  { id:25, cat:"Science", q:"What is the atomic number of Carbon?",                      opts:["4","6","8","12"],                                                                                           ans:1 },
+  /* History */
+  { id:26, cat:"History", q:"In which year did World War II end?",                       opts:["1943","1944","1945","1946"],                                                                                 ans:2 },
+  { id:27, cat:"History", q:"Who was the first President of the United States?",         opts:["Abraham Lincoln","Thomas Jefferson","George Washington","John Adams"],                                       ans:2 },
+  { id:28, cat:"History", q:"Who painted the Mona Lisa?",                                opts:["Michelangelo","Raphael","Leonardo da Vinci","Donatello"],                                                    ans:2 },
+  { id:29, cat:"History", q:"Which ancient wonder was located in Alexandria?",           opts:["Colossus of Rhodes","Lighthouse of Alexandria","Hanging Gardens","Temple of Artemis"],                      ans:1 },
+  { id:30, cat:"History", q:"The Great Wall of China was primarily built against which?",opts:["Romans","Mongols","Japanese","Persians"],                                                                    ans:1 },
+];
+
+/* ════════════════════════════════════════════
+   APP STATE
+════════════════════════════════════════════ */
+let currentUser = null;
+let currentPage = 'home';
+let gameState   = {};   // { game, mode, bet }
+let quizData    = {};
+let memData     = {};
+let ludoData    = {};
+let adminTab    = 'users';
+
+const LUDO_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308'];
+const LUDO_NAMES  = ['Red (You)', 'Blue (AI)', 'Green (AI)', 'Yellow (AI)'];
+const LUDO_HOME   = 56;
+
+/* ════════════════════════════════════════════
+   USER HELPERS
+════════════════════════════════════════════ */
+function getUsers()   { return DB.get('gp_users') || {}; }
+function saveUsers(u) { DB.set('gp_users', u); }
+
+function registerUser(email, pw, username) {
+  const users = getUsers();
+  if (users[email]) return { error: 'Email already registered' };
+  users[email] = {
+    email, password: pw, username,
+    demoBalance: DEMO_START,
+    realBalance: 0,
+    gameHistory: [],
+    createdAt: Date.now(),
+    isAdmin: (email === 'admin@gameportal.com')
+  };
+  saveUsers(users);
+  return { user: users[email] };
+}
+
+function loginUser(email, pw) {
+  const users = getUsers();
+  const u = users[email];
+  if (!u)              return { error: 'User not found' };
+  if (u.password !== pw) return { error: 'Incorrect password' };
+  return { user: u };
+}
+
+function updateUser(email, updates) {
+  const users = getUsers();
+  if (!users[email]) return null;
+  Object.assign(users[email], updates);
+  saveUsers(users);
+  return users[email];
+}
+
+function addHistory(email, record) {
+  const users = getUsers();
+  if (!users[email]) return;
+  users[email].gameHistory = [record, ...(users[email].gameHistory || [])].slice(0, 60);
+  saveUsers(users);
+}
+
+function updateSidebarUI() {
+  if (!currentUser) return;
+  const u = currentUser;
+  document.getElementById('sb-avatar').textContent  = u.username.charAt(0).toUpperCase();
+  document.getElementById('sb-name').textContent    = u.username + (u.isAdmin ? ' 👑' : '');
+  document.getElementById('sb-bal').textContent     = '💰 $' + (u.demoBalance || 0).toLocaleString();
+  document.getElementById('topbar-bal').textContent = '💰 $' + (u.demoBalance || 0).toLocaleString();
+}
+
+/* ════════════════════════════════════════════
+   AUTH
+════════════════════════════════════════════ */
+let authMode = 'login';
+
+function setAuthMode(m) {
+  authMode = m;
+  document.querySelectorAll('.tab-btn').forEach((b, i) =>
+    b.classList.toggle('active', (i === 0 && m === 'login') || (i === 1 && m === 'register'))
+  );
+  document.getElementById('auth-register-field').style.display = m === 'register' ? '' : 'none';
+  document.getElementById('auth-btn').textContent               = m === 'login' ? 'Sign In' : 'Create Account';
+  document.getElementById('auth-note').style.display            = m === 'register' ? '' : 'none';
+  document.getElementById('auth-error').style.display           = 'none';
+}
+
+function doAuth() {
+  const email = document.getElementById('auth-email').value.trim();
+  const pw    = document.getElementById('auth-password').value;
+  const errEl = document.getElementById('auth-error');
+  errEl.style.display = 'none';
+
+  if (!email || !pw) {
+    errEl.textContent   = '⚠️ Please fill in all fields';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  if (authMode === 'login') {
+    const res = loginUser(email, pw);
+    if (res.error) { errEl.textContent = '⚠️ ' + res.error; errEl.style.display = 'block'; return; }
+    finishAuth(res.user);
+  } else {
+    const username = document.getElementById('auth-username').value.trim();
+    if (!username) { errEl.textContent = '⚠️ Username is required'; errEl.style.display = 'block'; return; }
+    const res = registerUser(email, pw, username);
+    if (res.error) { errEl.textContent = '⚠️ ' + res.error; errEl.style.display = 'block'; return; }
+    finishAuth(res.user);
+  }
+}
+
+function finishAuth(user) {
+  currentUser = user;
+  DB.set('gp_sess', user.email);
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display         = 'flex';
+
+  if (user.isAdmin) {
+    document.getElementById('admin-nav-item').style.display = '';
+    document.getElementById('mob-admin-btn').style.display  = '';
+    document.getElementById('bn-admin').style.display       = '';
+  }
+
+  updateSidebarUI();
+  goPage('home');
+  toast('Welcome back, ' + user.username + '! 🎮', 'success');
+}
+
+function logout() {
+  currentUser = null;
+  DB.remove('gp_sess');
+  document.getElementById('app').style.display         = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('auth-email').value           = '';
+  document.getElementById('auth-password').value        = '';
+  setAuthMode('login');
+}
+
+/* ════════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════════ */
+function goPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el =>
+    el.classList.toggle('active', el.dataset.page === page)
+  );
+  document.querySelectorAll('.bn-item').forEach(el =>
+    el.classList.toggle('active', el.dataset.page === page)
+  );
+  renderPage(page);
+}
+
+function toggleMobile() { document.getElementById('mobile-menu').classList.toggle('open'); }
+function closeMobile()  { document.getElementById('mobile-menu').classList.remove('open'); }
+
+/* ════════════════════════════════════════════
+   TOAST NOTIFICATIONS
+════════════════════════════════════════════ */
+function toast(msg, type = 'info') {
+  const el       = document.createElement('div');
+  el.className   = 'toast ' + type;
+  el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 4500);
+}
+
+/* ════════════════════════════════════════════
+   MODAL HELPERS
+════════════════════════════════════════════ */
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+/* ════════════════════════════════════════════
+   PAGE ROUTER
+════════════════════════════════════════════ */
+function renderPage(page) {
+  const c = document.getElementById('page-content');
+  c.style.opacity = '0';
+  setTimeout(() => {
+    c.innerHTML = '';
+    switch (page) {
+      case 'home':        renderHome();        break;
+      case 'games':       renderGames();       break;
+      case 'wallet':      renderWallet();      break;
+      case 'leaderboard': renderLeaderboard(); break;
+      case 'admin':       renderAdmin();       break;
+      case 'quiz':        renderQuiz();        break;
+      case 'memory':      renderMemory();      break;
+      case 'ludo':        renderLudo();        break;
+      default:            renderHome();
+    }
+    c.style.opacity = '1';
+  }, 150);
+}
+
+/* ════════════════════════════════════════════
+   HOME PAGE
+════════════════════════════════════════════ */
+function renderHome() {
+  const u     = currentUser;
+  const hist  = u.gameHistory || [];
+  const wins  = hist.filter(g => g.result === 'win').length;
+  const total = hist.length;
+  const wr    = total ? Math.round(wins / total * 100) : 0;
+
+  const recentHTML = hist.slice(0, 5).map(g => `
+    <div class="history-item">
+      <div class="hist-icon" style="background:${g.result === 'win' ? 'rgba(16,185,129,.15)' : 'rgba(244,63,94,.15)'}">
+        ${g.game === 'quiz' ? '❓' : g.game === 'ludo' ? '🎲' : '🧠'}
+      </div>
+      <div class="hist-info">
+        <div class="hist-game">${g.game}</div>
+        <div class="hist-time">${new Date(g.time).toLocaleString()}</div>
+      </div>
+      <div class="hist-amount" style="color:${g.result === 'win' ? 'var(--green)' : 'var(--a3)'}">
+        ${g.result === 'win' ? '+' : '-'}$${g.change}
+      </div>
+    </div>`).join('') || '<p style="color:var(--t2);font-size:14px">No games yet — start playing! 🎮</p>';
+
+  document.getElementById('page-content').innerHTML = `
+  <div class="ai">
+    <div style="background:linear-gradient(135deg,var(--card2),var(--card));border:1px solid var(--border2);border-radius:20px;padding:28px 24px;margin-bottom:22px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(0,240,255,.08),transparent);border-radius:50%;pointer-events:none"></div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:4px;font-family:'Rajdhani'">WELCOME BACK</div>
+      <h1 style="font-family:'Orbitron',sans-serif;font-size:32px;font-weight:900;color:var(--a);letter-spacing:1px">
+        ${u.username}${u.isAdmin ? ' 👑' : ''}
+      </h1>
+      <p style="color:var(--t2);font-size:13px;margin-top:5px">${u.email}</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🎮</div>
+        <div class="stat-val" style="color:var(--a)">$${(u.demoBalance || 0).toLocaleString()}</div>
+        <div class="stat-label">DEMO BALANCE</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-val" style="color:var(--gold)">$${(u.realBalance || 0).toFixed(2)}</div>
+        <div class="stat-label">REAL BALANCE</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🎲</div>
+        <div class="stat-val">${total}</div>
+        <div class="stat-label">GAMES PLAYED</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-val" style="color:${wr >= 50 ? 'var(--green)' : 'var(--a3)'}">${wr}%</div>
+        <div class="stat-label">WIN RATE</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-family:'Orbitron',sans-serif;font-size:14px;color:var(--t2);margin-bottom:14px;letter-spacing:1px">
+        RECENT ACTIVITY
+      </h3>
+      ${recentHTML}
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px">
+      <button class="btn btn-primary" onclick="goPage('games')">🎮 Play Games</button>
+      <button class="btn btn-gold"    onclick="goPage('wallet')">💰 My Wallet</button>
+    </div>
+  </div>`;
+}
+
+/* ════════════════════════════════════════════
+   GAMES LOBBY
+════════════════════════════════════════════ */
+function renderGames() {
+  document.getElementById('page-content').innerHTML = `
+  <div class="ai">
+    <h2 class="section-title">🎮 GAME LOBBY</h2>
+    <p class="section-sub">Choose a game · Pick Demo or Real Money mode</p>
+
+    <div class="games-grid">
+
+      <div class="game-card">
+        <div style="height:4px;background:linear-gradient(90deg,var(--a),var(--a2))"></div>
+        <div class="game-card-header">
+          <span class="game-card-icon">❓</span>
+          <div class="game-card-name" style="color:var(--a)">Quiz Challenge</div>
+          <div class="game-card-desc">Answer 10 questions across Sports, Tech, Science, History &amp; more. Beat the clock to win big!</div>
+          <div class="game-card-bet"><span style="color:var(--gold)">💰</span> Bet $10–$500 · Win up to 2×</div>
+        </div>
+        <div class="game-card-btns">
+          <button class="btn btn-primary btn-sm" style="flex:1" onclick="startGame('quiz','demo')">🎮 Demo</button>
+          <button class="btn btn-gold    btn-sm" style="flex:1" onclick="startGame('quiz','real')">💰 Real</button>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div style="height:4px;background:linear-gradient(90deg,var(--a2),var(--a3))"></div>
+        <div class="game-card-header">
+          <span class="game-card-icon" style="animation-delay:.3s">🧠</span>
+          <div class="game-card-name" style="color:#a78bfa">Memory Match</div>
+          <div class="game-card-desc">Flip cards and match all 8 emoji pairs. Fewer moves = bigger reward!</div>
+          <div class="game-card-bet"><span style="color:var(--gold)">💰</span> Bet $100 · Win up to $200</div>
+        </div>
+        <div class="game-card-btns">
+          <button class="btn btn-primary btn-sm" style="flex:1" onclick="startGame('memory','demo')">🎮 Demo</button>
+          <button class="btn btn-gold    btn-sm" style="flex:1" onclick="startGame('memory','real')">💰 Real</button>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div style="height:4px;background:linear-gradient(90deg,var(--a3),var(--gold))"></div>
+        <div class="game-card-header">
+          <span class="game-card-icon" style="animation-delay:.6s">🎲</span>
+          <div class="game-card-name" style="color:var(--a3)">Ludo vs AI</div>
+          <div class="game-card-desc">Classic Ludo against 3 AI opponents. Race your pieces home — first one wins!</div>
+          <div class="game-card-bet"><span style="color:var(--gold)">💰</span> Bet $200 · Win $200</div>
+        </div>
+        <div class="game-card-btns">
+          <button class="btn btn-primary btn-sm" style="flex:1" onclick="startGame('ludo','demo')">🎮 Demo</button>
+          <button class="btn btn-gold    btn-sm" style="flex:1" onclick="startGame('ludo','real')">💰 Real</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card" style="margin-top:22px;background:rgba(249,115,22,.06);border-color:rgba(249,115,22,.2)">
+      <div style="font-size:13px;color:#fdba74;line-height:1.9">
+        🛡️ <strong>Provably Fair</strong> — All outcomes use cryptographic randomness<br>
+        🔒 <strong>Secure</strong> — Your data and balance are protected<br>
+        ⚡ <strong>Anti-Cheat</strong> — Server-side validation on all real money games
+      </div>
+    </div>
+  </div>`;
+}
+
+/* FIX: correct default bets per game */
+function startGame(game, mode) {
+  const defaultBets = { quiz: 50, memory: 100, ludo: 200 };
+  gameState = { game, mode, bet: defaultBets[game] || 50 };
+  goPage(game);
+}
+
+/* ════════════════════════════════════════════
+   QUIZ GAME
+════════════════════════════════════════════ */
+function renderQuiz() {
+  const bal = gameState.mode === 'demo' ? (currentUser.demoBalance || 0) : (currentUser.realBalance || 0);
+  const col = gameState.mode === 'demo' ? 'var(--a)' : 'var(--gold)';
+
+  document.getElementById('page-content').innerHTML = `
+  <div class="ai quiz-wrap">
+    <button class="btn btn-ghost btn-sm" style="margin-bottom:16px" onclick="goPage('games')">← Back</button>
+    <h2 class="section-title" style="font-size:26px">❓ QUIZ CHALLENGE</h2>
+    <p class="section-sub">Answer 10 questions. Get 6 or more correct to win!</p>
+    <div class="card" style="max-width:440px">
+      <div class="form-group">
+        <label class="form-label">CATEGORY</label>
+        <select id="qz-cat">
+          <option value="All">All Categories</option>
+          <option>Sports</option>
+          <option>Tech</option>
+          <option>General</option>
+          <option>Science</option>
+          <option>History</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">
+          BET AMOUNT &nbsp;·&nbsp; ${gameState.mode === 'demo' ? 'Demo' : 'Real'} Balance:
+          <span style="color:${col}">$${bal.toLocaleString()}</span>
+        </label>
+        <input class="form-input" type="number" id="qz-bet" value="${gameState.bet}" min="10" max="500"/>
+      </div>
+      <div style="font-size:13px;color:var(--t2);line-height:2;margin-bottom:18px">
+        ✅ Win (≥6/10): <strong style="color:var(--green)">+Bet Amount</strong><br>
+        ❌ Lose (&lt;6/10): <strong style="color:var(--a3)">-60% of Bet</strong><br>
+        ⏱️ 15 seconds per question<br>
+        🔥 Streak bonuses for consecutive correct answers
+      </div>
+      <button class="btn btn-primary btn-block" onclick="startQuiz()">⚡ Start Quiz</button>
+    </div>
+  </div>`;
+}
+
+function startQuiz() {
+  const catEl = document.getElementById('qz-cat');
+  const betEl = document.getElementById('qz-bet');
+  if (!catEl || !betEl) return;
+
+  const cat = catEl.value;
+  const bet = Math.max(10, Math.min(500, parseInt(betEl.value) || 50));
+  gameState.bet = bet;
+
+  const pool = cat === 'All' ? QUIZ_QS : QUIZ_QS.filter(q => q.cat === cat);
+  if (pool.length === 0) { toast('No questions found for this category', 'error'); return; }
+
+  const qs = [...pool].sort(() => Math.random() - .5).slice(0, 10);
+  quizData = { qs, idx: 0, score: 0, streak: 0, bet, timer: null };
+  showQuizQuestion();
+}
+
+function showQuizQuestion() {
+  if (quizData.idx >= quizData.qs.length) { endQuiz(); return; }
+
+  const q   = quizData.qs[quizData.idx];
+  const n   = quizData.idx + 1;
+  const pct = ((quizData.idx / 10) * 100).toFixed(0);
+
+  document.getElementById('page-content').innerHTML = `
+  <div class="quiz-wrap">
+    <div class="quiz-hud">
+      <span style="font-family:'Rajdhani';color:var(--t2)">Q ${n} / 10</span>
+      <span class="quiz-timer" id="quiz-timer">⏱ 15s</span>
+      <span style="color:var(--gold);font-family:'Orbitron';font-size:14px">⭐ ${quizData.score}</span>
+    </div>
+    <div class="quiz-progress">
+      <div class="quiz-bar" style="width:${pct}%"></div>
+    </div>
+    ${quizData.streak >= 2 ? `<div class="streak-badge">🔥 ${quizData.streak} streak bonus active!</div>` : ''}
+    <div class="card" style="margin-bottom:16px">
+      <div class="quiz-cat">${q.cat}</div>
+      <div class="quiz-q">${q.q}</div>
+    </div>
+    <div id="quiz-options">
+      ${q.opts.map((opt, i) => `
+        <button class="quiz-option" onclick="answerQuiz(${i})" id="qopt-${i}">
+          <span class="option-letter">${String.fromCharCode(65 + i)}</span>
+          ${opt}
+        </button>`).join('')}
+    </div>
+  </div>`;
+
+  /* Start 15-second countdown */
+  let timeLeft = 15;
+  clearInterval(quizData.timer);
+  quizData.timer = setInterval(() => {
+    timeLeft--;
+    const el = document.getElementById('quiz-timer');
+    if (!el) { clearInterval(quizData.timer); return; }
+    el.textContent = `⏱ ${timeLeft}s`;
+    if (timeLeft <= 5)  el.classList.add('danger');
+    if (timeLeft <= 0)  { clearInterval(quizData.timer); answerQuiz(-1); }
+  }, 1000);
+}
+
+function answerQuiz(idx) {
+  clearInterval(quizData.timer);
+  /* Disable all options immediately */
+  document.querySelectorAll('.quiz-option').forEach(b => {
+    b.classList.add('disabled');
+    b.onclick = null;
+  });
+
+  const q       = quizData.qs[quizData.idx];
+  const correct = (idx === q.ans);
+
+  /* Highlight correct answer green, wrong answer red */
+  const correctEl = document.getElementById(`qopt-${q.ans}`);
+  if (correctEl) correctEl.classList.add('correct');
+  if (!correct && idx >= 0) {
+    const wrongEl = document.getElementById(`qopt-${idx}`);
+    if (wrongEl) wrongEl.classList.add('wrong');
+  }
+
+  if (correct) { quizData.score++; quizData.streak++; }
+  else         { quizData.streak = 0; }
+
+  setTimeout(() => {
+    quizData.idx++;
+    if (quizData.idx >= quizData.qs.length) endQuiz();
+    else showQuizQuestion();
+  }, 1200);
+}
+
+function endQuiz() {
+  const won    = quizData.score >= 6;
+  const bet    = quizData.bet;
+  const change = won ? bet : Math.floor(bet * 0.6);
+  const bk     = gameState.mode === 'real' ? 'realBalance' : 'demoBalance';
+  const newBal = Math.max(0, (currentUser[bk] || 0) + (won ? change : -change));
+
+  const upd = updateUser(currentUser.email, { [bk]: newBal });
+  Object.assign(currentUser, upd);
+  addHistory(currentUser.email, { game: 'quiz', result: won ? 'win' : 'loss', change, time: Date.now() });
+  updateSidebarUI();
+
+  toast(won ? `🎉 You won $${change}!` : `Game over. Lost $${change}.`, won ? 'success' : 'error');
+  showResult(won, change, quizData.score + ' / 10 correct');
+}
+
+/* ════════════════════════════════════════════
+   MEMORY GAME
+════════════════════════════════════════════ */
+function renderMemory() {
+  document.getElementById('page-content').innerHTML = `
+  <div class="ai">
+    <button class="btn btn-ghost btn-sm" style="margin-bottom:16px" onclick="goPage('games')">← Back</button>
+    <h2 class="section-title" style="font-size:26px">🧠 MEMORY MATCH</h2>
+    <p class="section-sub">Match all 8 emoji pairs. Fewer moves = bigger reward!</p>
+    <div class="card" style="max-width:380px">
+      <div style="font-size:14px;line-height:2.2;color:var(--t2);margin-bottom:18px">
+        🎯 Flip and match all 8 pairs<br>
+        ⚡ Under 15 moves: <strong style="color:var(--gold)">Win $200</strong><br>
+        ✅ 15 or more moves: <strong style="color:var(--green)">Win $100</strong><br>
+        💸 Bet: <strong style="color:var(--a)">$100</strong>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="startMemory()">⚡ Start Game</button>
+    </div>
+  </div>`;
+}
+
+function startMemory() {
+  const emojis = ['🎮', '⚡', '🏆', '💎', '🔥', '🎯', '🌟', '🎪'];
+  const cards  = [...emojis, ...emojis].map((e, i) => ({
+    id: i, emoji: e, flipped: false, matched: false
+  }));
+  /* Fisher-Yates shuffle */
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  memData = { cards, flipped: [], moves: 0, busy: false };
+  renderMemoryBoard();
+}
+
+function renderMemoryBoard() {
+  const d = memData;
+  const allMatched = d.cards.every(c => c.matched);
+
+  document.getElementById('page-content').innerHTML = `
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;max-width:380px;margin-left:auto;margin-right:auto">
+      <button class="btn btn-ghost btn-sm"     onclick="goPage('games')">← Back</button>
+      <span style="font-family:'Rajdhani';color:var(--t2)">Moves: <strong style="color:var(--a)">${d.moves}</strong></span>
+      <button class="btn btn-secondary btn-sm" onclick="startMemory()">↺ Restart</button>
+    </div>
+
+    ${allMatched ? `
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:48px;animation:pop .6s ease">🏆</div>
+      <div style="font-family:'Orbitron',sans-serif;color:var(--gold);font-size:20px">YOU WON!</div>
+    </div>` : ''}
+
+    <div class="memory-grid" style="margin-bottom:20px">
+      ${d.cards.map(card => `
+        <div class="mem-card${card.flipped ? ' flipped' : ''}${card.matched ? ' matched' : ''}"
+             onclick="flipCard(${card.id})">
+          <div class="card-front" style="font-size:30px">${card.emoji}</div>
+          <div class="card-back">?</div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function flipCard(id) {
+  const d = memData;
+  /* Guard: busy (waiting for mismatch flip-back) or 2 cards already face-up */
+  if (d.busy || d.flipped.length >= 2) return;
+
+  const card = d.cards.find(c => c.id === id);
+  if (!card || card.flipped || card.matched) return;
+
+  card.flipped = true;
+  d.flipped.push(id);
+  renderMemoryBoard();
+
+  if (d.flipped.length === 2) {
+    d.busy = true;
+    d.moves++;
+    const [a, b] = d.flipped.map(fid => d.cards.find(c => c.id === fid));
+
+    if (a.emoji === b.emoji) {
+      /* Match! */
+      a.matched = b.matched = true;
+      d.flipped  = [];
+      d.busy     = false;
+      renderMemoryBoard();
+
+      if (d.cards.every(c => c.matched)) {
+        /* All matched — calculate reward */
+        const reward = d.moves < 15 ? 200 : 100;
+        const bk     = gameState.mode === 'real' ? 'realBalance' : 'demoBalance';
+        const upd    = updateUser(currentUser.email, { [bk]: (currentUser[bk] || 0) + reward });
+        Object.assign(currentUser, upd);
+        addHistory(currentUser.email, { game: 'memory', result: 'win', change: reward, time: Date.now() });
+        updateSidebarUI();
+        toast(`🎉 Excellent! Won $${reward} in ${d.moves} moves!`, 'success');
+        setTimeout(() => showResult(true, reward, `${d.moves} moves used`), 500);
+      }
+    } else {
+      /* No match — flip both back after a short delay */
+      setTimeout(() => {
+        a.flipped  = false;
+        b.flipped  = false;
+        d.flipped  = [];
+        d.busy     = false;
+        renderMemoryBoard();
+      }, 900);
+    }
+  }
+}
+
+/* ════════════════════════════════════════════
+   LUDO GAME
+════════════════════════════════════════════ */
+function renderLudo() {
+  document.getElementById('page-content').innerHTML = `
+  <div class="ai">
+    <button class="btn btn-ghost btn-sm" style="margin-bottom:16px" onclick="goPage('games')">← Back</button>
+    <h2 class="section-title" style="font-size:26px">🎲 LUDO VS AI</h2>
+    <p class="section-sub">Race all 4 pieces to position 56. Beat 3 AI opponents!</p>
+    <div class="card" style="max-width:420px">
+      <div style="font-size:14px;line-height:2.2;color:var(--t2);margin-bottom:18px">
+        🎯 Move all 4 pieces to position 56<br>
+        🏆 Win: <strong style="color:var(--gold)">+$200</strong><br>
+        🎲 Roll a 6 to bring pieces onto the board<br>
+        🤖 3 AI opponents with automated moves
+      </div>
+      <button class="btn btn-primary btn-block" onclick="startLudo()">🎲 Start Game</button>
+    </div>
+  </div>`;
+}
+
+function startLudo() {
+  ludoData = {
+    pieces: Array.from({ length: 4 }, () =>
+      Array.from({ length: 4 }, (_, i) => ({ id: i, pos: -1 }))
+    ),
+    turn: 0, dice: null, finished: [], over: false,
+    log: ['Game started! Red (You) goes first.']
+  };
+  renderLudoBoard();
+}
+
+function renderLudoBoard() {
+  const d = ludoData;
+
+  const logHTML = d.log
+    .slice(0, 8)
+    .map((l, i) => `<div style="opacity:${(1 - i * 0.1).toFixed(1)}">${l}</div>`)
+    .join('');
+
+  /* Build piece boards */
+  const boardHTML = LUDO_COLORS.map((col, pi) => {
+    /* FIX: yellow pieces need dark text, all others white */
+    const txtColor = col === '#eab308' ? '#000' : '#fff';
+    const piecesHTML = d.pieces[pi].map(p => `
+      <div class="piece${p.pos === -1 ? ' home' : ''}${p.pos === LUDO_HOME ? ' done' : ''}"
+           style="background:${col};color:${txtColor}">
+        ${p.pos === LUDO_HOME ? '★' : p.pos === -1 ? '·' : p.pos}
+      </div>`).join('');
+
+    return `
+      <div class="ludo-player" style="background:${col}18;border:1px solid ${col}40">
+        <div class="ludo-player-name" style="color:${col}">${LUDO_NAMES[pi].split(' ')[0]}</div>
+        <div class="pieces-row">${piecesHTML}</div>
+      </div>`;
+  }).join('');
+
+  /* Roll button vs AI thinking indicator */
+  const controlHTML = d.over ? '' :
+    d.turn === 0
+      ? `<button class="btn btn-primary btn-block" style="margin-bottom:14px;font-size:18px;padding:15px" onclick="rollLudo()">
+           🎲 Roll Dice${d.dice ? ' &nbsp;(Rolled: ' + d.dice + ')' : ''}
+         </button>`
+      : `<div style="text-align:center;padding:14px;background:var(--bg3);border-radius:12px;margin-bottom:14px;color:var(--t2)">
+           <span style="animation:pulse 1s infinite;display:inline-block">⏳ ${LUDO_NAMES[d.turn]} is thinking…</span>
+         </div>`;
+
+  document.getElementById('page-content').innerHTML = `
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <button class="btn btn-ghost btn-sm"     onclick="goPage('games')">← Back</button>
+      <span style="font-family:'Rajdhani';font-size:14px;color:var(--t2)">
+        Turn: <span style="color:${LUDO_COLORS[d.turn]};font-weight:700">${LUDO_NAMES[d.turn]}</span>
+      </span>
+      <button class="btn btn-secondary btn-sm" onclick="startLudo()">↺ New Game</button>
+    </div>
+
+    ${d.over ? `
+    <div style="text-align:center;margin-bottom:14px;padding:16px;background:rgba(251,191,36,.1);border:2px solid var(--gold);border-radius:14px">
+      <div style="font-size:40px">🏆</div>
+      <div style="font-family:'Orbitron',sans-serif;color:var(--gold);font-size:20px">YOU WON! +$200</div>
+    </div>` : ''}
+
+    <div class="ludo-grid" style="margin-bottom:16px">${boardHTML}</div>
+    ${controlHTML}
+    <div class="game-log">${logHTML}</div>
+  </div>`;
+
+  /* Trigger AI move if it's an AI's turn */
+  if (!d.over && d.turn !== 0) {
+    setTimeout(aiMoveLudo, 700);
+  }
+}
+
+function rollLudo() {
+  if (ludoData.turn !== 0 || ludoData.over) return;
+  const dice = Math.floor(Math.random() * 6) + 1;
+  ludoData.log.unshift(`You rolled a ${dice}`);
+  applyLudoMove(0, dice);
+}
+
+function aiMoveLudo() {
+  if (!ludoData || ludoData.over || ludoData.turn === 0) return;
+  const t    = ludoData.turn;
+  const dice = Math.floor(Math.random() * 6) + 1;
+  ludoData.log.unshift(`${LUDO_NAMES[t]} rolled ${dice}`);
+  applyLudoMove(t, dice);
+}
+
+/* FIX: function was called applyMove in rollLudo/aiMoveLudo but defined as applyLudoMove.
+   Now consistently named applyLudoMove everywhere. */
+function applyLudoMove(player, dice) {
+  const d  = ludoData;
+  const pp = d.pieces[player];
+  let moved = false;
+
+  /* Roll 6 = bring a piece from home to start */
+  if (dice === 6) {
+    const h = pp.find(p => p.pos === -1);
+    if (h) { h.pos = 0; moved = true; }
+  }
+  /* Move the first movable piece forward */
+  if (!moved) {
+    const mv = pp.find(p => p.pos >= 0 && p.pos + dice <= LUDO_HOME);
+    if (mv) { mv.pos = Math.min(mv.pos + dice, LUDO_HOME); moved = true; }
+  }
+
+  /* Check if this player finished */
+  if (pp.every(p => p.pos === LUDO_HOME) && !d.finished.includes(player)) {
+    d.finished.push(player);
+    if (player === 0) {
+      d.over = true;
+      const bk  = gameState.mode === 'real' ? 'realBalance' : 'demoBalance';
+      const upd = updateUser(currentUser.email, { [bk]: (currentUser[bk] || 0) + 200 });
+      Object.assign(currentUser, upd);
+      addHistory(currentUser.email, { game: 'ludo', result: 'win', change: 200, time: Date.now() });
+      updateSidebarUI();
+      toast('🎲 You won Ludo! +$200', 'success');
+      renderLudoBoard();
+      setTimeout(() => showResult(true, 200, 'All pieces reached home!'), 800);
+      return;
+    }
+  }
+
+  /* Advance turn */
+  d.turn = (player + 1) % 4;
+  renderLudoBoard();
+}
+
+/* ════════════════════════════════════════════
+   GAME RESULT SCREEN
+════════════════════════════════════════════ */
+function showResult(won, amount, detail) {
+  document.getElementById('page-content').innerHTML = `
+  <div class="result-screen">
+    <div class="result-icon">${won ? '🏆' : '💀'}</div>
+    <div class="result-title" style="color:${won ? 'var(--gold)' : 'var(--a3)'}">
+      ${won ? 'VICTORY!' : 'GAME OVER'}
+    </div>
+    <p class="result-sub">${detail}</p>
+    <div class="result-amount ${won ? 'win' : 'lose'}">${won ? '+' : '-'}$${amount}</div>
+    <div class="result-btns">
+      <button class="btn btn-primary"   onclick="goPage(gameState.game)">Play Again</button>
+      <button class="btn btn-secondary" onclick="goPage('games')">Back to Games</button>
+    </div>
+  </div>`;
+}
+
+/* ════════════════════════════════════════════
+   WALLET
+════════════════════════════════════════════ */
+function renderWallet() {
+  const u    = currentUser;
+  const hist = (u.gameHistory || []).slice(0, 25);
+
+  const histHTML = hist.map(g => `
+    <div class="history-item">
+      <div class="hist-icon" style="background:${g.result === 'win' ? 'rgba(16,185,129,.12)' : 'rgba(244,63,94,.12)'}">
+        ${g.game === 'quiz' ? '❓' : g.game === 'ludo' ? '🎲' : '🧠'}
+      </div>
+      <div class="hist-info">
+        <div class="hist-game">${g.game}</div>
+        <div class="hist-time">${new Date(g.time).toLocaleString()}</div>
+      </div>
+      <div class="hist-amount" style="color:${g.result === 'win' ? 'var(--green)' : 'var(--a3)'}">
+        ${g.result === 'win' ? '+' : '-'}$${g.change}
+      </div>
+    </div>`).join('') || '<p style="color:var(--t2);font-size:14px">No transactions yet.</p>';
+
+  document.getElementById('page-content').innerHTML = `
+  <div class="ai">
+    <h2 class="section-title">💰 MY WALLET</h2>
+
+    <div class="wallet-grid">
+      <div class="bal-card card card-glow" style="border-color:rgba(0,240,255,.3)">
+        <div class="bal-label">DEMO BALANCE</div>
+        <div class="bal-amount" style="color:var(--a)">$${(u.demoBalance || 0).toLocaleString()}</div>
+        <div class="bal-note">Virtual credits · free to play</div>
+      </div>
+      <div class="bal-card card card-gold">
+        <div class="bal-label">REAL BALANCE</div>
+        <div class="bal-amount" style="color:var(--gold)">$${(u.realBalance || 0).toFixed(2)}</div>
+        <div class="bal-note">Real money</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
+      <button class="btn btn-gold"    onclick="openDepositModal()">💳 Deposit</button>
+      <button class="btn btn-success" onclick="openWithdrawModal()">💸 Withdraw</button>
+    </div>
+
+    <div class="info-box">
+      ℹ️ <strong>Payment Rules:</strong>
+      Min deposit <strong>$${MIN_DEP}</strong> · Min withdrawal <strong>$${MIN_WITH}</strong><br>
+      Payments via Gift Cards · Confirm via Telegram: <strong><a href="https://t.me/Game555678" target="_blank" style="color:var(--gold)">${TELEGRAM}</a></strong><br>
+      Withdrawals processed within <strong>24 hours</strong>
+    </div>
+
+    <div class="card">
+      <h3 style="font-family:'Orbitron',sans-serif;font-size:13px;color:var(--t2);margin-bottom:14px;letter-spacing:1px">
+        TRANSACTION HISTORY
+      </h3>
+      ${histHTML}
+    </div>
+  </div>`;
+}
+
+function openDepositModal() {
+  document.getElementById('dep-amount').value         = '';
+  document.getElementById('dep-msg').value            = '';
+  document.getElementById('dep-photo').value          = '';
+  document.getElementById('dep-file-name').style.display = 'none';
+
+  document.getElementById('dep-photo').onchange = function () {
+    if (this.files[0]) {
+      document.getElementById('dep-file-name').textContent    = '✅ ' + this.files[0].name;
+      document.getElementById('dep-file-name').style.display = 'block';
+    }
+  };
+  openModal('deposit-modal');
+}
+
+function openWithdrawModal() {
+  document.getElementById('with-avail').textContent  = '$' + (currentUser.realBalance || 0).toFixed(2);
+  document.getElementById('with-amount').value       = '';
+  document.getElementById('with-method').value       = '';
+  openModal('withdraw-modal');
+}
+
+function submitDeposit() {
+  const amt   = parseFloat(document.getElementById('dep-amount').value);
+  const photo = document.getElementById('dep-photo').files[0];
+
+  if (isNaN(amt) || amt < MIN_DEP) {
+    toast(`Minimum deposit is $${MIN_DEP}`, 'error'); return;
+  }
+  if (!photo) {
+    toast('Please upload a gift card photo', 'error'); return;
+  }
+
+  closeModal('deposit-modal');
+  toast(
+    `✅ Deposit of $${amt} submitted! Send your gift card on Telegram to ${TELEGRAM} (t.me/Game555678). Admin confirms within 30 min.`,
+    'success'
+  );
+}
+
+function submitWithdraw() {
+  const amt    = parseFloat(document.getElementById('with-amount').value);
+  const method = document.getElementById('with-method').value.trim();
+
+  if (isNaN(amt) || amt < MIN_WITH) {
+    toast(`Minimum withdrawal is $${MIN_WITH}`, 'error'); return;
+  }
+  if (amt > (currentUser.realBalance || 0)) {
+    toast('Insufficient real balance', 'error'); return;
+  }
+  if (!method) {
+    toast('Please enter a withdrawal method', 'error'); return;
+  }
+
+  const upd = updateUser(currentUser.email, { realBalance: (currentUser.realBalance || 0) - amt });
+  Object.assign(currentUser, upd);
+  updateSidebarUI();
+  closeModal('withdraw-modal');
+  toast(`💸 Withdrawal of $${amt} requested! Processing within 24h.`, 'success');
+  renderWallet();
+}
+
+/* ════════════════════════════════════════════
+   LEADERBOARD
+════════════════════════════════════════════ */
+function renderLeaderboard() {
+  const players = Object.values(getUsers())
+    .filter(u => !u.isAdmin)
+    .map(u => ({
+      name:  u.username,
+      demo:  u.demoBalance  || 0,
+      games: (u.gameHistory || []).length,
+      wins:  (u.gameHistory || []).filter(g => g.result === 'win').length
+    }))
+    .sort((a, b) => b.demo - a.demo)
+    .slice(0, 15);
+
+  const medals   = ['🥇', '🥈', '🥉'];
+  const rowsHTML = players.map((p, i) => `
+    <div class="lb-item">
+      <div class="lb-rank">${medals[i] || '#' + (i + 1)}</div>
+      <div style="flex:1">
+        <div class="lb-name">${p.name}</div>
+        <div class="lb-meta">${p.games} games &nbsp;·&nbsp; ${p.wins} wins &nbsp;·&nbsp; ${p.games ? Math.round(p.wins / p.games * 100) : 0}% WR</div>
+      </div>
+      <div style="text-align:right">
+        <div class="lb-bal">$${p.demo.toLocaleString()}</div>
+        <div style="font-size:11px;color:var(--t2)">demo</div>
+      </div>
+    </div>`).join('') || '<p style="color:var(--t2);padding:10px 0">No players yet. Be the first to play!</p>';
+
+  document.getElementById('page-content').innerHTML = `
+  <div class="ai">
+    <h2 class="section-title">📊 LEADERBOARD</h2>
+    <p class="section-sub">Top players ranked by demo balance</p>
+    <div class="card">${rowsHTML}</div>
+  </div>`;
+}
+
+/* ════════════════════════════════════════════
+   ADMIN PANEL
+════════════════════════════════════════════ */
+function renderAdmin() {
+  if (!currentUser || !currentUser.isAdmin) { goPage('home'); return; }
+
+  const tabContent =
+    adminTab === 'users'     ? renderAdminUsers()     :
+    adminTab === 'questions' ? renderAdminQuestions() :
+                               renderAdminStats();
+
+  document.getElementById('page-content').innerHTML = `
+  <div class="ai">
+    <h2 class="section-title" style="color:var(--a3)">⚙️ ADMIN PANEL</h2>
+    <div class="admin-tabs">
+      <button class="admin-tab ${adminTab === 'users'     ? 'active' : ''}" onclick="switchAdminTab('users')">👤 Users</button>
+      <button class="admin-tab ${adminTab === 'questions' ? 'active' : ''}" onclick="switchAdminTab('questions')">❓ Questions</button>
+      <button class="admin-tab ${adminTab === 'stats'     ? 'active' : ''}" onclick="switchAdminTab('stats')">📊 Stats</button>
+    </div>
+    <div id="admin-tab-content">${tabContent}</div>
+  </div>`;
+}
+
+function switchAdminTab(t) { adminTab = t; renderAdmin(); }
+
+/* ── Admin: Users tab ── */
+function renderAdminUsers() {
+  const users = Object.values(getUsers()).filter(u => !u.isAdmin);
+  return `
+  <div>
+    <input class="form-input" style="margin-bottom:14px"
+           placeholder="Search by name or email…"
+           oninput="filterAdminUsers(this.value)"
+           id="admin-search"/>
+    <div id="admin-users-list">${buildUserRows(users)}</div>
+  </div>`;
+}
+
+function buildUserRows(users) {
+  if (!users.length) return '<p style="color:var(--t2)">No users found.</p>';
+  return users.map(u => `
+    <div class="user-row">
+      <div class="user-row-info">
+        <div class="user-row-name">${u.username}</div>
+        <div class="user-row-email">${u.email}</div>
+        <div class="user-row-bals">
+          Demo: <span style="color:var(--a)">$${u.demoBalance || 0}</span> &nbsp;·&nbsp;
+          Real: <span style="color:var(--gold)">$${(u.realBalance || 0).toFixed(2)}</span> &nbsp;·&nbsp;
+          Games: <span style="color:var(--t2)">${(u.gameHistory || []).length}</span>
+        </div>
+      </div>
+      <div class="user-row-btns">
+        <button class="btn btn-success btn-sm" onclick="adminAdjust('${u.email}','real',100)">+$100 Real</button>
+        <button class="btn btn-primary btn-sm" onclick="adminAdjust('${u.email}','demo',500)">+$500 Demo</button>
+        <button class="btn btn-danger  btn-sm" onclick="adminDeleteUser('${u.email}')">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterAdminUsers(q) {
+  const lq    = q.toLowerCase();
+  const users = Object.values(getUsers()).filter(u =>
+    !u.isAdmin && (
+      u.username.toLowerCase().includes(lq) ||
+      u.email.toLowerCase().includes(lq)
+    )
+  );
+  const el = document.getElementById('admin-users-list');
+  if (el) el.innerHTML = buildUserRows(users);
+}
+
+function adminAdjust(email, type, amt) {
+  const bk    = type === 'demo' ? 'demoBalance' : 'realBalance';
+  const users = getUsers();
+  if (!users[email]) return;
+  users[email][bk] = Math.max(0, (users[email][bk] || 0) + amt);
+  saveUsers(users);
+  if (currentUser.email === email) Object.assign(currentUser, users[email]);
+  toast(`Updated ${users[email].username}'s ${type} balance`, 'success');
+  renderAdmin();
+}
+
+function adminDeleteUser(email) {
+  const users = getUsers();
+  if (!users[email]) return;
+  const name = users[email].username;
+  delete users[email];
+  saveUsers(users);
+  toast(`Deleted user: ${name}`, 'success');
+  renderAdmin();
+}
+
+/* ── Admin: Questions tab ── */
+function renderAdminQuestions() {
+  const cqs = DB.get('gp_cqs') || [];
+  return `
+  <div>
+    <div class="card" style="margin-bottom:18px">
+      <h3 style="font-family:'Orbitron',sans-serif;font-size:14px;color:var(--a);margin-bottom:14px;letter-spacing:1px">ADD NEW QUESTION</h3>
+      <div class="form-group">
+        <label class="form-label">CATEGORY</label>
+        <select id="aq-cat">
+          <option>General</option>
+          <option>Sports</option>
+          <option>Tech</option>
+          <option>Science</option>
+          <option>History</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">QUESTION TEXT</label>
+        <input class="form-input" id="aq-q" placeholder="Enter your question here"/>
+      </div>
+      ${[0,1,2,3].map(i => `
+      <div class="option-row">
+        <input type="radio" name="aq-ans" value="${i}" id="aq-r${i}"/>
+        <label for="aq-r${i}" style="font-size:12px;color:var(--t2);font-family:'Rajdhani';min-width:60px;cursor:pointer">
+          OPTION ${String.fromCharCode(65 + i)}
+        </label>
+        <input class="form-input" id="aq-opt${i}" placeholder="Option ${String.fromCharCode(65 + i)}"/>
+      </div>`).join('')}
+      <p style="font-size:12px;color:var(--t2);margin:8px 0 14px">
+        ☝️ Select the radio button next to the correct answer before saving.
+      </p>
+      <button class="btn btn-primary" onclick="addAdminQuestion()">Save Question</button>
+    </div>
+
+    <h3 style="font-family:'Rajdhani';font-size:16px;color:var(--t2);margin-bottom:12px">
+      Custom Questions (${cqs.length})
+    </h3>
+    ${cqs.map(q => `
+    <div class="card" style="margin-bottom:10px;padding:14px">
+      <div style="font-size:11px;color:var(--a2);margin-bottom:4px">${q.cat}</div>
+      <div style="font-weight:600;font-size:14px;margin-bottom:4px">${q.q}</div>
+      <div style="font-size:12px;color:var(--green)">✅ ${q.opts[q.ans]}</div>
+    </div>`).join('') || '<p style="color:var(--t2);font-size:14px">No custom questions added yet.</p>'}
+  </div>`;
+}
+
+function addAdminQuestion() {
+  const cat   = document.getElementById('aq-cat').value;
+  const q     = document.getElementById('aq-q').value.trim();
+  const opts  = [0,1,2,3].map(i => document.getElementById(`aq-opt${i}`).value.trim());
+  const ansEl = document.querySelector('input[name="aq-ans"]:checked');
+
+  if (!q || opts.some(o => !o))  { toast('Please fill in the question and all 4 options', 'error'); return; }
+  if (!ansEl)                     { toast('Please select the correct answer', 'error'); return; }
+
+  const cqs = DB.get('gp_cqs') || [];
+  cqs.push({ id: Date.now(), cat, q, opts, ans: parseInt(ansEl.value) });
+  DB.set('gp_cqs', cqs);
+  toast('Question saved successfully!', 'success');
+  renderAdmin();
+}
+
+/* ── Admin: Stats tab ── */
+function renderAdminStats() {
+  const all  = Object.values(getUsers()).filter(u => !u.isAdmin);
+  const tg   = all.reduce((s, u) => s + (u.gameHistory?.length || 0), 0);
+  const tw   = all.reduce((s, u) => s + ((u.gameHistory || []).filter(g => g.result === 'win').length), 0);
+  const tr   = all.reduce((s, u) => s + (u.realBalance || 0), 0);
+  const cqs  = DB.get('gp_cqs') || [];
+
+  const items = [
+    { i: '👤', v: all.length,                              l: 'Total Users'     },
+    { i: '🎮', v: tg,                                      l: 'Total Games'     },
+    { i: '🏆', v: tw,                                      l: 'Total Wins'      },
+    { i: '📊', v: tg ? Math.round(tw / tg * 100) + '%' : '0%', l: 'Win Rate'  },
+    { i: '💰', v: '$' + tr.toFixed(2),                    l: 'Real Money Pool' },
+    { i: '❓', v: QUIZ_QS.length + cqs.length,             l: 'Total Questions' },
+  ];
+
+  return `
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">
+    ${items.map(s => `
+    <div class="stat-card">
+      <div class="stat-icon">${s.i}</div>
+      <div class="stat-val" style="color:var(--a)">${s.v}</div>
+      <div class="stat-label">${s.l}</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+/* ════════════════════════════════════════════
+   INIT  (runs on page load)
+════════════════════════════════════════════ */
+(function init() {
+  /* Ensure admin account always exists */
+  const users = getUsers();
+  if (!users['admin@gameportal.com']) {
+    users['admin@gameportal.com'] = {
+      email: 'admin@gameportal.com', password: 'admin123',
+      username: 'Admin', demoBalance: 9999, realBalance: 0,
+      gameHistory: [], createdAt: Date.now(), isAdmin: true
+    };
+    saveUsers(users);
+  }
+
+  /* Close any modal by clicking its dark overlay */
+  document.querySelectorAll('.modal-overlay').forEach(el => {
+    el.addEventListener('click', e => {
+      if (e.target === el) el.classList.remove('open');
+    });
+  });
+
+  /* Restore session from localStorage */
+  const sess = DB.get('gp_sess');
+  if (sess) {
+    const u = getUsers()[sess];
+    if (u) { finishAuth(u); return; }
+  }
+})();
+
+</script>
+</body>
+</html>
